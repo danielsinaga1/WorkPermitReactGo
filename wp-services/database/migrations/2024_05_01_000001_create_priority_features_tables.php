@@ -397,7 +397,10 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('work_permits', function (Blueprint $table) {
-            $table->dropForeign(['permit_template_id']);
+            // SQLite (used by the test suite) cannot drop foreign keys in Lumen 10.
+            if (Schema::getConnection()->getDriverName() !== 'sqlite') {
+                $table->dropForeign(['permit_template_id']);
+            }
             $table->dropColumn('permit_template_id');
         });
 
